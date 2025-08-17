@@ -1,0 +1,48 @@
+{
+  "name": "intent:orchestrate.microsoft.global.recursive",
+  "pa_id": "TODO",
+  "domain": "TODO",
+  "scope": "TODO",
+  "recursion_limits": {
+    "depth_max": 3,
+    "fanout_max": 5,
+    "budget_max_usd": 50
+  },
+  "routing": {
+    "strategy": "semantic",
+    "fallback": "round_robin"
+  },
+  "modules_path": "../modules",
+  "intents": [
+    "intent:agent.collaborate",
+    "intent:agent.communicate",
+    "intent:agent.coordinate",
+    "intent:agent.create",
+    "intent:agent.handoff",
+    "intent:agent.interact",
+    "intent:agent.learn",
+    "intent:agent.observe",
+    "intent:agent.orchestrate",
+    "intent:agent.register",
+    "intent:alert.thresholds",
+    "intent:authorize.access",
+    "intent:demo.example",
+    "intent:demo2.example",
+    "intent:deploy.agent",
+    "intent:enforce.policy",
+    "intent:govern.agent",
+    "intent:log.audit",
+    "intent:log.events",
+    "intent:monitor.agent",
+    "intent:observe.metrics",
+    "intent:plan.actions",
+    "intent:reason.context",
+    "intent:retrieve.knowledge",
+    "intent:scale.agent",
+    "intent:secure.agent",
+    "intent:store.memory",
+    "intent:test.child",
+    "intent:test.parent",
+    "intent:trace.execution"
+  ]
+}

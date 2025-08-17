@@ -1,0 +1,64 @@
+{
+  "name": "intent:authorize.access",
+  "slug": "authorize-access",
+  "version": "0.1.1",
+  "description": "Atomic intent module for intent:authorize.access",
+  "contracts": {
+    "inputs": [
+      {
+        "schema": "any",
+        "name": "placeholder"
+      }
+    ],
+    "outputs": [
+      {
+        "schema": "any",
+        "name": "placeholder"
+      }
+    ],
+    "preconditions": [],
+    "postconditions": [],
+    "effects": []
+  },
+  "slos": {
+    "latency_ms_p95": 1000,
+    "availability": "99.5%",
+    "cost_per_call_max": 0.01
+  },
+  "policies": {
+    "auth": "required",
+    "data_boundary": "confidential",
+    "allowed_tools": []
+  },
+  "telemetry": {
+    "metrics": [
+      "calls_total",
+      "errors_total",
+      "latency_ms_p95"
+    ],
+    "traces": [
+      "intent.exec"
+    ],
+    "logs": [
+      "events",
+      "errors"
+    ]
+  },
+  "failure_modes": [
+    {
+      "code": "VALIDATION_ERROR",
+      "retry": "none"
+    },
+    {
+      "code": "TRANSIENT_ERROR",
+      "retry": "exponential"
+    }
+  ],
+  "tests": [
+    {
+      "name": "contract_smoke",
+      "type": "contract"
+    }
+  ],
+  "$schema": "../../schemas/intent-manifest.schema.json"
+}

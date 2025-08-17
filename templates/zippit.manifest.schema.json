@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Zippit Manifest",
+  "type": "object",
+  "required": ["name", "version", "contracts", "slos", "policies", "telemetry"],
+  "properties": {
+    "name": {"type": "string"},
+    "slug": {"type": "string"},
+    "version": {"type": "string"},
+    "description": {"type": "string"},
+    "contracts": {
+      "type": "object",
+      "required": ["inputs", "outputs"],
+      "properties": {
+        "inputs": {"type": "array"},
+        "outputs": {"type": "array"},
+        "preconditions": {"type": "array"},
+        "postconditions": {"type": "array"},
+        "effects": {"type": "array"}
+      }
+    },
+    "slos": {
+      "type": "object",
+      "properties": {
+        "latency_ms_p95": {"type": "number"},
+        "availability": {"type": "string"},
+        "cost_per_call_max": {"type": "number"}
+      }
+    },
+    "policies": {
+      "type": "object",
+      "properties": {
+        "auth": {"type": "string"},
+        "data_boundary": {"type": "string"},
+        "allowed_tools": {"type": "array"}
+      }
+    },
+    "telemetry": {
+      "type": "object",
+      "properties": {
+        "metrics": {"type": "array"},
+        "traces": {"type": "array"},
+        "logs": {"type": "array"}
+      }
+    },
+    "failure_modes": {"type": "array"},
+    "tests": {"type": "array"}
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "$id": "https://example.com/schemas/intent-manifest.schema.json",
+  "title": "Intent Manifest",
+  "type": "object",
+  "required": ["name", "version", "contracts"],
+  "properties": {
+  "name": {"type": "string", "pattern": "^intent:[a-z0-9-]+(\\.[a-z0-9-]+)*$"},
+    "slug": {"type": "string"},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "description": {"type": "string"},
+    "contracts": {
+      "type": "object",
+      "required": ["inputs", "outputs"],
+      "properties": {
+        "inputs": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["name", "schema"], "properties": {"name": {"type": "string"}, "schema": {"type": "string"}}}},
+        "outputs": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["name", "schema"], "properties": {"name": {"type": "string"}, "schema": {"type": "string"}}}}
+      },
+      "additionalProperties": true
+    },
+    "slos": {"type": "object"},
+    "policies": {"type": "object"},
+    "telemetry": {"type": "object"},
+    "failure_modes": {"type": "array"},
+    "tests": {"type": "array"}
+  },
+  "additionalProperties": true
+}

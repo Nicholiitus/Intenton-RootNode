@@ -1,0 +1,28 @@
+# Build artifacts
+artifacts/
+
+# Node/npm
+node_modules/
+npm-debug.log*
+*.log
+
+# Editor/OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Python/venv (defensive)
+.venv/
+__pycache__/
+.vscode/
+.DS_Store
+Thumbs.db
+artifacts/
+node_modules/
+venv/
+__pycache__/
+*.zip
+*.zippit
+*.log
+*.user
+*.suo

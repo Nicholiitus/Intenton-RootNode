@@ -1,0 +1,9 @@
+{
+  "version": "0.0.0",
+  "name": "intenton-rootnode",
+  "private": true,
+  "scripts": {
+  "validate:manifests": "npx --yes -p ajv-cli@5.0.0 -p ajv-formats@3.0.1 ajv validate --spec=draft2019 -c ajv-formats -s ./schemas/intent-manifest.schema.json -d \"./modules/**/manifest.json\"",
+  "validate:plan": "npx --yes -p ajv-cli@5.0.0 -p ajv-formats@3.0.1 ajv validate --spec=draft7 -c ajv-formats -s ./templates/decomposition-plan.schema.json -d ./root-node/decomposition.plan.json"
+  }
+}

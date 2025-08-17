@@ -1,0 +1,14 @@
+name: prod-gate
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require status checks pass
+        run: |
+          echo "This workflow is a placeholder for branch protection and CODEOWNERS enforcement."
+          echo "Ensure branch protection rules are configured in the repo settings for main."

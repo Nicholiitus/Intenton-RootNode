@@ -1,0 +1,7 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    { "type": 1, "content": { "json": "Intent Root Overview" } },
+    { "type": 9, "content": { "version": "KqlItem/1.0", "query": "// Add KQL for traces/logs" } }
+  ]
+}

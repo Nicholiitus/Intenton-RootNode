@@ -1,0 +1,119 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  build-and-release:
+    permissions:
+      contents: write
+      id-token: write
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect Azure OIDC vars
+        id: detect-azure
+        shell: pwsh
+        run: |
+          $ok = -not [string]::IsNullOrWhiteSpace($env:AZURE_CLIENT_ID) -and -not [string]::IsNullOrWhiteSpace($env:AZURE_TENANT_ID) -and -not [string]::IsNullOrWhiteSpace($env:AZURE_SUBSCRIPTION_ID)
+          "should_login_azure=$($ok.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          if ($ok) {
+            "client_id=$env:AZURE_CLIENT_ID" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+            "tenant_id=$env:AZURE_TENANT_ID" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+            "subscription_id=$env:AZURE_SUBSCRIPTION_ID" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          }
+      - name: Azure OIDC login (optional)
+        if: ${{ steps.detect-azure.outputs.should_login_azure == 'true' }}
+        uses: azure/login@v2
+        with:
+          client-id: ${{ steps.detect-azure.outputs.client_id }}
+          tenant-id: ${{ steps.detect-azure.outputs.tenant_id }}
+          subscription-id: ${{ steps.detect-azure.outputs.subscription_id }}
+      - name: Detect AWS OIDC vars
+        id: detect-aws
+        shell: pwsh
+        run: |
+          $ok = -not [string]::IsNullOrWhiteSpace($env:AWS_ROLE_ARN) -and -not [string]::IsNullOrWhiteSpace($env:AWS_REGION)
+          "should_login_aws=$($ok.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          if ($ok) {
+            "aws_role_arn=$env:AWS_ROLE_ARN" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+            "aws_region=$env:AWS_REGION" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          }
+      - name: Configure AWS credentials via OIDC (optional)
+        if: ${{ steps.detect-aws.outputs.should_login_aws == 'true' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ steps.detect-aws.outputs.aws_role_arn }}
+          aws-region: ${{ steps.detect-aws.outputs.aws_region }}
+      - name: Detect GCP OIDC vars
+        id: detect-gcp
+        shell: pwsh
+        run: |
+          $ok = -not [string]::IsNullOrWhiteSpace($env:GCP_WORKLOAD_IDENTITY_PROVIDER) -and -not [string]::IsNullOrWhiteSpace($env:GCP_SERVICE_ACCOUNT)
+          "should_login_gcp=$($ok.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          if ($ok) {
+            "gcp_wip=$env:GCP_WORKLOAD_IDENTITY_PROVIDER" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+            "gcp_sa=$env:GCP_SERVICE_ACCOUNT" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding ascii
+          }
+      - name: GCP OIDC auth (optional)
+        if: ${{ steps.detect-gcp.outputs.should_login_gcp == 'true' }}
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ steps.detect-gcp.outputs.gcp_wip }}
+          service_account: ${{ steps.detect-gcp.outputs.gcp_sa }}
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Lint PowerShell
+        shell: pwsh
+        run: |
+          ./tools/lint.ps1
+      - name: Check required domain tokens (policy)
+        shell: pwsh
+        run: |
+          ./tools/check-domain-tokens.ps1
+      - name: Ajv strict validation
+        shell: pwsh
+        run: |
+          npx --yes ajv-cli@5.0.0 validate -s ./schemas/intent-manifest.schema.json -d "./modules/**/manifest.json"
+      - name: Build, test, and pack
+        shell: pwsh
+        run: |
+          ./accelerate.ps1
+          ./tools/verify-artifacts.ps1
+          ./tools/test-pester.ps1 -CI
+      - name: Generate SBOM (CycloneDX)
+        shell: pwsh
+        run: |
+          ./tools/generate-sbom.ps1
+      - name: Sign aggregated checksums (optional)
+        shell: pwsh
+        run: |
+          ./tools/sign-sums.ps1
+      - name: Verify signature (optional)
+        shell: pwsh
+        run: |
+          ./tools/verify-signature.ps1
+      - name: Generate CHANGELOG
+        shell: pwsh
+        run: |
+          ./tools/generate-changelog.ps1
+      - name: Ensure CHANGELOG.md exists
+        shell: pwsh
+        run: |
+          if (-not (Test-Path './CHANGELOG.md')) { throw 'CHANGELOG.md missing; changelog generation must run successfully.' }
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            artifacts/*.zippit
+            artifacts/*.sha256
+            artifacts/SHA256SUMS.txt
+            artifacts/manifest.json
+            artifacts/pester-results.xml
+            artifacts/sbom.cdx.json
+            artifacts/SHA256SUMS.txt.asc

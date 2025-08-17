@@ -1,0 +1,34 @@
+{
+  "$schema": "../templates/decomposition-plan.schema.json",
+  "version": "0.1.0",
+  "plans": [
+    {
+      "parent": "intent:agent.orchestrate",
+      "children": ["intent:plan.actions", "intent:agent.coordinate"]
+    },
+    {
+      "parent": "intent:agent.coordinate",
+      "children": ["intent:agent.handoff", "intent:agent.collaborate", "intent:agent.communicate"]
+    },
+    {
+      "parent": "intent:agent.observe",
+      "children": ["intent:observe.metrics", "intent:log.events", "intent:trace.execution"]
+    },
+    {
+      "parent": "intent:monitor.agent",
+      "children": ["intent:observe.metrics", "intent:alert.thresholds", "intent:log.events"]
+    },
+    {
+      "parent": "intent:govern.agent",
+      "children": ["intent:enforce.policy", "intent:log.audit", "intent:authorize.access", "intent:secure.agent"]
+    },
+    {
+      "parent": "intent:deploy.agent",
+      "children": ["intent:scale.agent", "intent:monitor.agent"]
+    },
+    {
+      "parent": "intent:retrieve.knowledge",
+      "children": ["intent:store.memory", "intent:reason.context"]
+    }
+  ]
+}

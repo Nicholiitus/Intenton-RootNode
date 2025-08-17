@@ -1,0 +1,7 @@
+{
+  "name": "recursive-governance-baseline",
+  "policies": [
+    { "policyDefinitionId": "Deny-Resource-Locations", "parameters": { "listOfAllowedLocations": ["eastus","westeurope"] } },
+    { "policyDefinitionId": "Enforce-Tag-Owner", "parameters": { "tagName": "owner" } }
+  ]
+}
